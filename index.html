@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>听前奏猜歌名</title>
-<meta name="claude:search" content="一个听歌猜歌名的小游戏，类似短视频平台上流行的猜歌挑战。每题播放约十秒的歌曲片段，玩家从四个歌名中选出正确的一个，最后看总分。曲库是 2010 到 2020 年的中文、英文和韩语流行歌，分简单、中等、困难三档，界面是一张转动的黑胶唱片。">
+<meta name="claude:search" content="一个听歌猜歌名的小游戏，类似短视频平台上流行的猜歌挑战。每题播放约十秒的歌曲片段，玩家从四个歌名中选出正确的一个，最后看总分。曲库是 70 年代到今天的中文、英文和韩语流行歌，可以按语言、年代和简单、中等、困难三档难度挑选，界面是一张转动的黑胶唱片。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,7 @@ button{font:inherit}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{min-height:46px;padding:0 18px;border-radius:999px;border:0;font-weight:700;font-size:16px;cursor:pointer;background:var(--acc);color:#04302c}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+.btn:disabled{opacity:.5;cursor:default}
 .btn.white{background:#fff;color:var(--bad)}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .start{background:var(--card);color:var(--ink);border-radius:20px;padding:18px 18px 20px;margin-top:8px}
@@ -74,7 +75,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <p class="hint" id="hint">选好模式，点“开始游戏”</p>
 
 <section class="start" id="start">
-  <h2>2010–2020 华语、欧美、韩语流行歌</h2>
+  <h2>70 年代到今天的华语、欧美、韩语流行歌</h2>
   <div>曲库</div>
   <div class="seg" id="modeSeg">
     <button data-v="all" aria-pressed="true">中英混合</button>
@@ -82,8 +83,19 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <button data-v="en" aria-pressed="false">只要英文</button>
     <button data-v="ko" aria-pressed="false">只要韩语</button>
   </div>
+  <div>年代</div>
+  <div class="seg" id="decSeg">
+    <button data-v="0" aria-pressed="true">不限</button>
+    <button data-v="1970" aria-pressed="false">70 年代</button>
+    <button data-v="1980" aria-pressed="false">80 年代</button>
+    <button data-v="1990" aria-pressed="false">90 年代</button>
+    <button data-v="2000" aria-pressed="false">00 年代</button>
+    <button data-v="2010" aria-pressed="false">10 年代</button>
+    <button data-v="2020" aria-pressed="false">20 年代</button>
+  </div>
   <div>难度</div>
   <div class="seg" id="diffSeg">
+    <button data-v="0" aria-pressed="false">不限</button>
     <button data-v="1" aria-pressed="true">简单</button>
     <button data-v="2" aria-pressed="false">中等</button>
     <button data-v="3" aria-pressed="false">困难</button>
@@ -95,6 +107,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <button data-v="20" aria-pressed="false">20 题</button>
   </div>
   <button class="btn" id="go">开始游戏</button>
+  <p class="note" id="avail"></p>
   <p class="note" id="best"></p>
   <p class="note">片段来自 Apple 官方的 30 秒试听，每题放其中前 10 秒。试听不一定从歌曲最开头开始，有时会是副歌。需要联网。</p>
 </section>
@@ -279,7 +292,7 @@ const SONGS=[
 {"t":"Very Nice","tt":"아주 NICE","a":"SEVENTEEN","k":["seventeen","세븐틴"],"y":2016,"l":"ko","d":2},
 {"t":"DALLA DALLA","tt":"달라달라","a":"ITZY","k":["itzy","있지"],"y":2019,"l":"ko","d":2},
 {"t":"HIP","a":"MAMAMOO","k":["mamamoo","마마무"],"y":2019,"l":"ko","d":2},
-{"t":"LATATA","a":"(G)I-DLE","k":["gidle","아이들"],"y":2018,"l":"ko","d":2},
+{"t":"LATATA","a":"(G)I-DLE","k":["gidle","idle","아이들"],"y":2018,"l":"ko","d":2},
 {"t":"Love Poem","a":"IU","k":["iu","아이유"],"y":2019,"l":"ko","d":3},
 {"t":"instagram","a":"DEAN","k":["dean","딘"],"y":2017,"l":"ko","d":3},
 {"t":"D (Half Moon)","a":"DEAN","k":["dean","딘"],"y":2016,"l":"ko","d":3},
@@ -294,12 +307,363 @@ const SONGS=[
 {"t":"Way Back Home","a":"SHAUN","k":["shaun","숀"],"y":2018,"l":"ko","d":3},
 {"t":"Galaxy","tt":"우주를 줄게","a":"BOL4","k":["bol4","볼빨간사춘기"],"y":2016,"l":"ko","d":3},
 {"t":"Travel","tt":"여행","a":"BOL4","k":["bol4","볼빨간사춘기"],"y":2020,"l":"ko","d":3},
-{"t":"Love Me Right","a":"EXO","k":["exo","엑소"],"y":2015,"l":"ko","d":3}
+{"t":"Love Me Right","a":"EXO","k":["exo","엑소"],"y":2015,"l":"ko","d":3},
+{"t":"月亮代表我的心","a":"邓丽君","k":["邓丽君","鄧麗君","teresa teng"],"y":1977,"l":"zh","d":1},
+{"t":"甜蜜蜜","a":"邓丽君","k":["邓丽君","鄧麗君","teresa teng"],"y":1979,"l":"zh","d":1},
+{"t":"小城故事","a":"邓丽君","k":["邓丽君","鄧麗君","teresa teng"],"y":1979,"l":"zh","d":1},
+{"t":"橄榄树","tt":"橄欖樹","a":"齐豫","k":["齐豫","齊豫"],"y":1979,"l":"zh","d":2},
+{"t":"恰似你的温柔","tt":"恰似你的溫柔","a":"蔡琴","k":["蔡琴"],"y":1979,"l":"zh","d":2},
+{"t":"外婆的澎湖湾","tt":"外婆的澎湖灣","a":"潘安邦","k":["潘安邦"],"y":1979,"l":"zh","d":2},
+{"t":"狮子山下","tt":"獅子山下","a":"罗文","k":["罗文","羅文"],"y":1979,"l":"zh","d":2},
+{"t":"半斤八两","tt":"半斤八兩","a":"许冠杰","k":["许冠杰","許冠傑","sam hui"],"y":1976,"l":"zh","d":2},
+{"t":"鬼马双星","tt":"鬼馬雙星","a":"许冠杰","k":["许冠杰","許冠傑","sam hui"],"y":1974,"l":"zh","d":3},
+{"t":"我是一片云","tt":"我是一片雲","a":"凤飞飞","k":["凤飞飞","鳳飛飛"],"y":1977,"l":"zh","d":3},
+{"t":"千言万语","tt":"千言萬語","a":"邓丽君","k":["邓丽君","鄧麗君","teresa teng"],"y":1973,"l":"zh","d":3},
+{"t":"小村之恋","tt":"小村之戀","a":"邓丽君","k":["邓丽君","鄧麗君","teresa teng"],"y":1978,"l":"zh","d":3},
+{"t":"童年","a":"罗大佑","k":["罗大佑","羅大佑"],"y":1982,"l":"zh","d":1},
+{"t":"我只在乎你","a":"邓丽君","k":["邓丽君","鄧麗君","teresa teng"],"y":1987,"l":"zh","d":1},
+{"t":"冬天里的一把火","tt":"冬天裡的一把火","a":"费翔","k":["费翔","費翔"],"y":1987,"l":"zh","d":1},
+{"t":"上海滩","tt":"上海灘","a":"叶丽仪","k":["叶丽仪","葉麗儀"],"y":1980,"l":"zh","d":1},
+{"t":"千千阙歌","tt":"千千闕歌","a":"陈慧娴","k":["陈慧娴","陳慧嫻"],"y":1989,"l":"zh","d":1},
+{"t":"大约在冬季","tt":"大約在冬季","a":"齐秦","k":["齐秦","齊秦"],"y":1987,"l":"zh","d":1},
+{"t":"喜欢你","tt":"喜歡你","a":"Beyond","k":["beyond"],"y":1988,"l":"zh","d":1},
+{"t":"真的爱你","tt":"真的愛你","a":"Beyond","k":["beyond"],"y":1989,"l":"zh","d":1},
+{"t":"酒干倘卖无","tt":"酒干倘賣無","a":"苏芮","k":["苏芮","蘇芮"],"y":1983,"l":"zh","d":2},
+{"t":"万里长城永不倒","tt":"萬里長城永不倒","a":"叶振棠","k":["叶振棠","葉振棠"],"y":1983,"l":"zh","d":2},
+{"t":"一无所有","tt":"一無所有","a":"崔健","k":["崔健"],"y":1986,"l":"zh","d":2},
+{"t":"光阴的故事","tt":"光陰的故事","a":"罗大佑","k":["罗大佑","羅大佑"],"y":1981,"l":"zh","d":2},
+{"t":"跟着感觉走","tt":"跟著感覺走","a":"苏芮","k":["苏芮","蘇芮"],"y":1988,"l":"zh","d":2},
+{"t":"风继续吹","tt":"風繼續吹","a":"张国荣","k":["张国荣","張國榮","leslie"],"y":1983,"l":"zh","d":2},
+{"t":"Monica","a":"张国荣","k":["张国荣","張國榮","leslie"],"y":1984,"l":"zh","d":2},
+{"t":"夕阳之歌","tt":"夕陽之歌","a":"梅艳芳","k":["梅艳芳","梅艷芳","anita mui"],"y":1989,"l":"zh","d":2},
+{"t":"外面的世界","a":"齐秦","k":["齐秦","齊秦"],"y":1987,"l":"zh","d":2},
+{"t":"再回首","a":"姜育恒","k":["姜育恒","姜育恆"],"y":1987,"l":"zh","d":2},
+{"t":"我的未来不是梦","tt":"我的未來不是夢","a":"张雨生","k":["张雨生","張雨生"],"y":1988,"l":"zh","d":2},
+{"t":"梦醒时分","tt":"夢醒時分","a":"陈淑桦","k":["陈淑桦","陳淑樺"],"y":1989,"l":"zh","d":2},
+{"t":"恋曲1990","tt":"戀曲1990","a":"罗大佑","k":["罗大佑","羅大佑"],"y":1989,"l":"zh","d":3},
+{"t":"鹿港小镇","tt":"鹿港小鎮","a":"罗大佑","k":["罗大佑","羅大佑"],"y":1982,"l":"zh","d":3},
+{"t":"当年情","tt":"當年情","a":"张国荣","k":["张国荣","張國榮","leslie"],"y":1986,"l":"zh","d":3},
+{"t":"漫步人生路","a":"邓丽君","k":["邓丽君","鄧麗君","teresa teng"],"y":1983,"l":"zh","d":3},
+{"t":"冷雨夜","a":"Beyond","k":["beyond"],"y":1988,"l":"zh","d":3},
+{"t":"吻别","tt":"吻別","a":"张学友","k":["张学友","張學友","jacky cheung"],"y":1993,"l":"zh","d":1},
+{"t":"海阔天空","tt":"海闊天空","a":"Beyond","k":["beyond"],"y":1993,"l":"zh","d":1},
+{"t":"光辉岁月","tt":"光輝歲月","a":"Beyond","k":["beyond"],"y":1990,"l":"zh","d":1},
+{"t":"红豆","tt":"紅豆","a":"王菲","k":["王菲","faye wong"],"y":1998,"l":"zh","d":1},
+{"t":"朋友","a":"周华健","k":["周华健","周華健","wakin"],"y":1997,"l":"zh","d":1},
+{"t":"水手","a":"郑智化","k":["郑智化","鄭智化"],"y":1992,"l":"zh","d":1},
+{"t":"同桌的你","a":"老狼","k":["老狼"],"y":1994,"l":"zh","d":1},
+{"t":"心太软","tt":"心太軟","a":"任贤齐","k":["任贤齐","任賢齊","richie"],"y":1996,"l":"zh","d":1},
+{"t":"容易受伤的女人","tt":"容易受傷的女人","a":"王菲","k":["王菲","faye wong"],"y":1992,"l":"zh","d":2},
+{"t":"爱如潮水","tt":"愛如潮水","a":"张信哲","k":["张信哲","張信哲","jeff chang"],"y":1993,"l":"zh","d":2},
+{"t":"让我欢喜让我忧","tt":"讓我歡喜讓我憂","a":"周华健","k":["周华健","周華健","wakin"],"y":1991,"l":"zh","d":2},
+{"t":"沧海一声笑","tt":"滄海一聲笑","a":"许冠杰","k":["许冠杰","許冠傑","sam hui"],"y":1990,"l":"zh","d":2},
+{"t":"一路上有你","a":"张学友","k":["张学友","張學友","jacky cheung"],"y":1993,"l":"zh","d":2},
+{"t":"一千个伤心的理由","tt":"一千個傷心的理由","a":"张学友","k":["张学友","張學友","jacky cheung"],"y":1995,"l":"zh","d":2},
+{"t":"我是一只小小鸟","tt":"我是一隻小小鳥","a":"赵传","k":["赵传","趙傳"],"y":1990,"l":"zh","d":2},
+{"t":"至少还有你","tt":"至少還有你","a":"林忆莲","k":["林忆莲","林憶蓮","sandy lam"],"y":1999,"l":"zh","d":2},
+{"t":"当爱已成往事","tt":"當愛已成往事","a":"张国荣","k":["张国荣","張國榮","leslie"],"y":1993,"l":"zh","d":2},
+{"t":"小芳","a":"李春波","k":["李春波"],"y":1993,"l":"zh","d":2},
+{"t":"爱很简单","tt":"愛很簡單","a":"陶喆","k":["陶喆","david tao"],"y":1997,"l":"zh","d":2},
+{"t":"大海","a":"张雨生","k":["张雨生","張雨生"],"y":1992,"l":"zh","d":2},
+{"t":"天黑黑","a":"孙燕姿","k":["孙燕姿","孫燕姿","stefanie sun"],"y":1999,"l":"zh","d":2},
+{"t":"单身情歌","tt":"單身情歌","a":"林志炫","k":["林志炫","terry lin"],"y":1997,"l":"zh","d":2},
+{"t":"睡在我上铺的兄弟","tt":"睡在我上鋪的兄弟","a":"老狼","k":["老狼"],"y":1995,"l":"zh","d":3},
+{"t":"味道","a":"辛晓琪","k":["辛晓琪","辛曉琪"],"y":1995,"l":"zh","d":3},
+{"t":"领悟","tt":"領悟","a":"辛晓琪","k":["辛晓琪","辛曉琪"],"y":1994,"l":"zh","d":3},
+{"t":"白桦林","tt":"白樺林","a":"朴树","k":["朴树","樸樹","pu shu"],"y":1999,"l":"zh","d":3},
+{"t":"七里香","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2004,"l":"zh","d":1},
+{"t":"晴天","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2003,"l":"zh","d":1},
+{"t":"稻香","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2008,"l":"zh","d":1},
+{"t":"青花瓷","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2007,"l":"zh","d":1},
+{"t":"江南","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2004,"l":"zh","d":1},
+{"t":"童话","tt":"童話","a":"光良","k":["光良","michael wong"],"y":2005,"l":"zh","d":1},
+{"t":"后来","tt":"後來","a":"刘若英","k":["刘若英","劉若英","rene liu"],"y":2000,"l":"zh","d":1},
+{"t":"十年","a":"陈奕迅","k":["陈奕迅","陳奕迅","eason chan"],"y":2003,"l":"zh","d":1},
+{"t":"老鼠爱大米","tt":"老鼠愛大米","a":"杨臣刚","k":["杨臣刚","楊臣剛"],"y":2004,"l":"zh","d":1},
+{"t":"两只蝴蝶","tt":"兩隻蝴蝶","a":"庞龙","k":["庞龙","龐龍"],"y":2004,"l":"zh","d":1},
+{"t":"小情歌","a":"苏打绿","k":["苏打绿","蘇打綠","sodagreen"],"y":2006,"l":"zh","d":1},
+{"t":"遇见","tt":"遇見","a":"孙燕姿","k":["孙燕姿","孫燕姿","stefanie sun"],"y":2003,"l":"zh","d":1},
+{"t":"宁夏","tt":"寧夏","a":"梁静茹","k":["梁静茹","梁靜茹","fish leong"],"y":2004,"l":"zh","d":1},
+{"t":"情非得已","a":"庾澄庆","k":["庾澄庆","庾澄慶","harlem yu"],"y":2001,"l":"zh","d":1},
+{"t":"浮夸","tt":"浮誇","a":"陈奕迅","k":["陈奕迅","陳奕迅","eason chan"],"y":2005,"l":"zh","d":2},
+{"t":"富士山下","a":"陈奕迅","k":["陈奕迅","陳奕迅","eason chan"],"y":2006,"l":"zh","d":2},
+{"t":"小酒窝","tt":"小酒窩","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2008,"l":"zh","d":2},
+{"t":"突然好想你","a":"五月天","k":["五月天","mayday"],"y":2008,"l":"zh","d":2},
+{"t":"倔强","tt":"倔強","a":"五月天","k":["五月天","mayday"],"y":2004,"l":"zh","d":2},
+{"t":"不得不爱","tt":"不得不愛","a":"潘玮柏","k":["潘玮柏","潘瑋柏","wilber pan"],"y":2005,"l":"zh","d":2},
+{"t":"夜曲","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2005,"l":"zh","d":2},
+{"t":"绿光","tt":"綠光","a":"孙燕姿","k":["孙燕姿","孫燕姿","stefanie sun"],"y":2001,"l":"zh","d":2},
+{"t":"勇气","tt":"勇氣","a":"梁静茹","k":["梁静茹","梁靜茹","fish leong"],"y":2000,"l":"zh","d":2},
+{"t":"日不落","a":"蔡依林","k":["蔡依林","jolin"],"y":2007,"l":"zh","d":2},
+{"t":"简单爱","tt":"簡單愛","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2001,"l":"zh","d":2},
+{"t":"曹操","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2006,"l":"zh","d":2},
+{"t":"一千年以后","tt":"一千年以後","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2005,"l":"zh","d":2},
+{"t":"寂寞沙洲冷","a":"周传雄","k":["周传雄","周傳雄"],"y":2005,"l":"zh","d":2},
+{"t":"黄昏","tt":"黃昏","a":"周传雄","k":["周传雄","周傳雄"],"y":2000,"l":"zh","d":2},
+{"t":"爱你","tt":"愛你","a":"王心凌","k":["王心凌","cyndi wang"],"y":2004,"l":"zh","d":2},
+{"t":"下一站天后","a":"Twins","k":["twins"],"y":2003,"l":"zh","d":2},
+{"t":"大城小爱","tt":"大城小愛","a":"王力宏","k":["王力宏","leehom"],"y":2005,"l":"zh","d":2},
+{"t":"唯一","a":"王力宏","k":["王力宏","leehom"],"y":2001,"l":"zh","d":2},
+{"t":"星晴","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2000,"l":"zh","d":2},
+{"t":"一路向北","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2005,"l":"zh","d":2},
+{"t":"认真的雪","tt":"認真的雪","a":"薛之谦","k":["薛之谦","薛之謙","joker xue"],"y":2006,"l":"zh","d":2},
+{"t":"无与伦比的美丽","tt":"無與倫比的美麗","a":"苏打绿","k":["苏打绿","蘇打綠","sodagreen"],"y":2007,"l":"zh","d":3},
+{"t":"生如夏花","a":"朴树","k":["朴树","樸樹","pu shu"],"y":2003,"l":"zh","d":3},
+{"t":"断桥残雪","tt":"斷橋殘雪","a":"许嵩","k":["许嵩","許嵩","vae"],"y":2007,"l":"zh","d":3},
+{"t":"K歌之王","a":"陈奕迅","k":["陈奕迅","陳奕迅","eason chan"],"y":2000,"l":"zh","d":3},
+{"t":"孤单北半球","tt":"孤單北半球","a":"林依晨","k":["林依晨"],"y":2005,"l":"zh","d":3},
+{"t":"我们的爱","tt":"我們的愛","a":"F.I.R.","k":["fir","飞儿","飛兒"],"y":2004,"l":"zh","d":3},
+{"t":"那些年","a":"胡夏","k":["胡夏"],"y":2011,"l":"zh","d":1},
+{"t":"我的歌声里","tt":"我的歌聲裡","a":"曲婉婷","k":["曲婉婷","wanting"],"y":2011,"l":"zh","d":1},
+{"t":"学猫叫","tt":"學貓叫","a":"小潘潘、小峰峰","k":["小潘潘"],"y":2018,"l":"zh","d":1},
+{"t":"时间都去哪儿了","tt":"時間都去哪兒了","a":"王铮亮","k":["王铮亮","王錚亮"],"y":2014,"l":"zh","d":2},
+{"t":"默","a":"那英","k":["那英"],"y":2015,"l":"zh","d":2},
+{"t":"生僻字","a":"陈柯宇","k":["陈柯宇","陳柯宇"],"y":2018,"l":"zh","d":2},
+{"t":"沙漠骆驼","tt":"沙漠駱駝","a":"展展与罗罗","k":["展展"],"y":2017,"l":"zh","d":2},
+{"t":"刚刚好","tt":"剛剛好","a":"薛之谦","k":["薛之谦","薛之謙","joker xue"],"y":2016,"l":"zh","d":2},
+{"t":"往后余生","tt":"往後餘生","a":"马良","k":["马良","馬良"],"y":2018,"l":"zh","d":2},
+{"t":"少年","a":"梦然","k":["梦然","夢然"],"y":2019,"l":"zh","d":2},
+{"t":"芒种","tt":"芒種","a":"音阙诗听","k":["音阙诗听","音闕詩聽"],"y":2019,"l":"zh","d":2},
+{"t":"孤勇者","a":"陈奕迅","k":["陈奕迅","陳奕迅","eason chan"],"y":2021,"l":"zh","d":1},
+{"t":"星辰大海","a":"黄霄雲","k":["黄霄雲","黃霄雲"],"y":2021,"l":"zh","d":1},
+{"t":"最伟大的作品","tt":"最偉大的作品","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2022,"l":"zh","d":1},
+{"t":"罗刹海市","tt":"羅剎海市","a":"刀郎","k":["刀郎"],"y":2023,"l":"zh","d":1},
+{"t":"错位时空","tt":"錯位時空","a":"艾辰","k":["艾辰"],"y":2021,"l":"zh","d":2},
+{"t":"白月光与朱砂痣","tt":"白月光與硃砂痣","a":"大籽","k":["大籽"],"y":2021,"l":"zh","d":2},
+{"t":"踏山河","a":"是七叔呢","k":["是七叔呢"],"y":2020,"l":"zh","d":2},
+{"t":"如愿","tt":"如願","a":"王菲","k":["王菲","faye wong"],"y":2021,"l":"zh","d":2},
+{"t":"漠河舞厅","tt":"漠河舞廳","a":"柳爽","k":["柳爽"],"y":2021,"l":"zh","d":2},
+{"t":"这世界那么多人","tt":"這世界那麼多人","a":"莫文蔚","k":["莫文蔚","karen mok"],"y":2021,"l":"zh","d":2},
+{"t":"若月亮没来","tt":"若月亮沒來","a":"王宇宙Leto","k":["王宇宙"],"y":2023,"l":"zh","d":2},
+{"t":"嘉宾","tt":"嘉賓","a":"张远","k":["张远","張遠"],"y":2021,"l":"zh","d":2},
+{"t":"句号","tt":"句號","a":"邓紫棋","k":["邓紫棋","鄧紫棋","g.e.m"],"y":2021,"l":"zh","d":2},
+{"t":"天外来物","tt":"天外來物","a":"薛之谦","k":["薛之谦","薛之謙","joker xue"],"y":2020,"l":"zh","d":2},
+{"t":"光亮","a":"周深","k":["周深","zhou shen"],"y":2022,"l":"zh","d":3},
+{"t":"如果呢","a":"郑润泽","k":["郑润泽","鄭潤澤"],"y":2023,"l":"zh","d":3},
+{"t":"时光洪流","tt":"時光洪流","a":"程响","k":["程响","程響"],"y":2020,"l":"zh","d":3},
+{"t":"万疆","tt":"萬疆","a":"李玉刚","k":["李玉刚","李玉剛"],"y":2020,"l":"zh","d":3},
+{"t":"Hotel California","a":"Eagles","k":["eagles"],"y":1977,"l":"en","d":1},
+{"t":"Dancing Queen","a":"ABBA","k":["abba"],"y":1976,"l":"en","d":1},
+{"t":"Stayin' Alive","a":"Bee Gees","k":["bee gees"],"y":1977,"l":"en","d":1},
+{"t":"Bohemian Rhapsody","a":"Queen","k":["queen"],"y":1975,"l":"en","d":1},
+{"t":"Yesterday Once More","a":"Carpenters","k":["carpenters"],"y":1973,"l":"en","d":1},
+{"t":"Take Me Home, Country Roads","a":"John Denver","k":["john denver"],"y":1971,"l":"en","d":1},
+{"t":"Imagine","a":"John Lennon","k":["john lennon"],"y":1971,"l":"en","d":1},
+{"t":"September","a":"Earth, Wind & Fire","k":["earth wind"],"y":1978,"l":"en","d":1},
+{"t":"I Will Survive","a":"Gloria Gaynor","k":["gloria gaynor"],"y":1978,"l":"en","d":1},
+{"t":"Dream On","a":"Aerosmith","k":["aerosmith"],"y":1973,"l":"en","d":2},
+{"t":"Go Your Own Way","a":"Fleetwood Mac","k":["fleetwood mac"],"y":1977,"l":"en","d":2},
+{"t":"Dreams","a":"Fleetwood Mac","k":["fleetwood mac"],"y":1977,"l":"en","d":2},
+{"t":"Piano Man","a":"Billy Joel","k":["billy joel"],"y":1973,"l":"en","d":2},
+{"t":"Sweet Home Alabama","a":"Lynyrd Skynyrd","k":["lynyrd skynyrd"],"y":1974,"l":"en","d":2},
+{"t":"More Than a Feeling","a":"Boston","k":["boston"],"y":1976,"l":"en","d":2},
+{"t":"Heart of Glass","a":"Blondie","k":["blondie"],"y":1978,"l":"en","d":2},
+{"t":"Superstition","a":"Stevie Wonder","k":["stevie wonder"],"y":1972,"l":"en","d":2},
+{"t":"Rocket Man","a":"Elton John","k":["elton john"],"y":1972,"l":"en","d":2},
+{"t":"Le Freak","a":"CHIC","k":["chic"],"y":1978,"l":"en","d":2},
+{"t":"Mr. Blue Sky","a":"Electric Light Orchestra","k":["electric light orchestra"],"y":1977,"l":"en","d":3},
+{"t":"Rich Girl","a":"Daryl Hall & John Oates","k":["hall","oates"],"y":1977,"l":"en","d":3},
+{"t":"Baker Street","a":"Gerry Rafferty","k":["gerry rafferty"],"y":1978,"l":"en","d":3},
+{"t":"Let's Stay Together","a":"Al Green","k":["al green"],"y":1971,"l":"en","d":3},
+{"t":"Killing Me Softly With His Song","a":"Roberta Flack","k":["roberta flack"],"y":1973,"l":"en","d":3},
+{"t":"Brandy (You're a Fine Girl)","a":"Looking Glass","k":["looking glass"],"y":1972,"l":"en","d":3},
+{"t":"Dust in the Wind","a":"Kansas","k":["kansas"],"y":1977,"l":"en","d":3},
+{"t":"Billie Jean","a":"Michael Jackson","k":["michael jackson"],"y":1982,"l":"en","d":1},
+{"t":"Beat It","a":"Michael Jackson","k":["michael jackson"],"y":1982,"l":"en","d":1},
+{"t":"Take On Me","a":"a-ha","k":["a-ha"],"y":1984,"l":"en","d":1},
+{"t":"Don't Stop Believin'","a":"Journey","k":["journey"],"y":1981,"l":"en","d":1},
+{"t":"Sweet Child O' Mine","a":"Guns N' Roses","k":["guns n"],"y":1987,"l":"en","d":1},
+{"t":"Every Breath You Take","a":"The Police","k":["police"],"y":1983,"l":"en","d":1},
+{"t":"Like a Prayer","a":"Madonna","k":["madonna"],"y":1989,"l":"en","d":1},
+{"t":"Girls Just Want to Have Fun","a":"Cyndi Lauper","k":["cyndi lauper"],"y":1983,"l":"en","d":1},
+{"t":"Careless Whisper","a":"George Michael","k":["george michael","wham"],"y":1984,"l":"en","d":1},
+{"t":"Livin' on a Prayer","a":"Bon Jovi","k":["bon jovi"],"y":1986,"l":"en","d":1},
+{"t":"Never Gonna Give You Up","a":"Rick Astley","k":["rick astley"],"y":1987,"l":"en","d":1},
+{"t":"Africa","a":"TOTO","k":["toto"],"y":1982,"l":"en","d":2},
+{"t":"Wake Me Up Before You Go-Go","a":"Wham!","k":["wham"],"y":1984,"l":"en","d":2},
+{"t":"I Wanna Dance with Somebody","a":"Whitney Houston","k":["whitney houston"],"y":1987,"l":"en","d":2},
+{"t":"Total Eclipse of the Heart","a":"Bonnie Tyler","k":["bonnie tyler"],"y":1983,"l":"en","d":2},
+{"t":"Eye of the Tiger","a":"Survivor","k":["survivor"],"y":1982,"l":"en","d":2},
+{"t":"Material Girl","a":"Madonna","k":["madonna"],"y":1984,"l":"en","d":2},
+{"t":"Don't You (Forget About Me)","a":"Simple Minds","k":["simple minds"],"y":1985,"l":"en","d":2},
+{"t":"Everybody Wants to Rule the World","a":"Tears for Fears","k":["tears for fears"],"y":1985,"l":"en","d":2},
+{"t":"Sweet Dreams (Are Made of This)","a":"Eurythmics","k":["eurythmics"],"y":1983,"l":"en","d":2},
+{"t":"Jump","a":"Van Halen","k":["van halen"],"y":1983,"l":"en","d":2},
+{"t":"Just Can't Get Enough","a":"Depeche Mode","k":["depeche mode"],"y":1981,"l":"en","d":3},
+{"t":"Tainted Love","a":"Soft Cell","k":["soft cell"],"y":1981,"l":"en","d":3},
+{"t":"Come On Eileen","a":"Dexys Midnight Runners","k":["dexys"],"y":1982,"l":"en","d":3},
+{"t":"Once in a Lifetime","a":"Talking Heads","k":["talking heads"],"y":1980,"l":"en","d":3},
+{"t":"Love Will Tear Us Apart","a":"Joy Division","k":["joy division"],"y":1980,"l":"en","d":3},
+{"t":"Here Comes the Rain Again","a":"Eurythmics","k":["eurythmics"],"y":1983,"l":"en","d":3},
+{"t":"I Will Always Love You","a":"Whitney Houston","k":["whitney houston"],"y":1992,"l":"en","d":1},
+{"t":"My Heart Will Go On","a":"Celine Dion","k":["celine dion","céline dion"],"y":1997,"l":"en","d":1},
+{"t":"...Baby One More Time","a":"Britney Spears","k":["britney spears"],"y":1998,"l":"en","d":1},
+{"t":"Wannabe","a":"Spice Girls","k":["spice girls"],"y":1996,"l":"en","d":1},
+{"t":"I Want It That Way","a":"Backstreet Boys","k":["backstreet boys"],"y":1999,"l":"en","d":1},
+{"t":"Smells Like Teen Spirit","a":"Nirvana","k":["nirvana"],"y":1991,"l":"en","d":1},
+{"t":"Wonderwall","a":"Oasis","k":["oasis"],"y":1995,"l":"en","d":1},
+{"t":"Zombie","a":"The Cranberries","k":["cranberries"],"y":1994,"l":"en","d":1},
+{"t":"Barbie Girl","a":"Aqua","k":["aqua"],"y":1997,"l":"en","d":1},
+{"t":"Torn","a":"Natalie Imbruglia","k":["natalie imbruglia"],"y":1997,"l":"en","d":2},
+{"t":"No Scrubs","a":"TLC","k":["tlc"],"y":1999,"l":"en","d":2},
+{"t":"Iris","a":"Goo Goo Dolls","k":["goo goo dolls"],"y":1998,"l":"en","d":2},
+{"t":"Bitter Sweet Symphony","a":"The Verve","k":["verve"],"y":1997,"l":"en","d":2},
+{"t":"Creep","a":"Radiohead","k":["radiohead"],"y":1992,"l":"en","d":2},
+{"t":"Black or White","a":"Michael Jackson","k":["michael jackson"],"y":1991,"l":"en","d":2},
+{"t":"Truly Madly Deeply","a":"Savage Garden","k":["savage garden"],"y":1997,"l":"en","d":2},
+{"t":"Losing My Religion","a":"R.E.M.","k":["rem"],"y":1991,"l":"en","d":2},
+{"t":"Under the Bridge","a":"Red Hot Chili Peppers","k":["red hot chili peppers"],"y":1991,"l":"en","d":2},
+{"t":"Genie in a Bottle","a":"Christina Aguilera","k":["christina aguilera"],"y":1999,"l":"en","d":2},
+{"t":"Livin' la Vida Loca","a":"Ricky Martin","k":["ricky martin"],"y":1999,"l":"en","d":2},
+{"t":"Tearin' Up My Heart","a":"*NSYNC","k":["nsync"],"y":1997,"l":"en","d":3},
+{"t":"Linger","a":"The Cranberries","k":["cranberries"],"y":1993,"l":"en","d":3},
+{"t":"Everybody Hurts","a":"R.E.M.","k":["rem"],"y":1992,"l":"en","d":3},
+{"t":"Kiss Me","a":"Sixpence None the Richer","k":["sixpence"],"y":1997,"l":"en","d":3},
+{"t":"Semi-Charmed Life","a":"Third Eye Blind","k":["third eye blind"],"y":1997,"l":"en","d":3},
+{"t":"MMMBop","a":"Hanson","k":["hanson"],"y":1997,"l":"en","d":3},
+{"t":"Waterfalls","a":"TLC","k":["tlc"],"y":1994,"l":"en","d":3},
+{"t":"Crazy in Love","a":"Beyoncé","k":["beyoncé","beyonce"],"y":2003,"l":"en","d":1},
+{"t":"Umbrella","a":"Rihanna","k":["rihanna"],"y":2007,"l":"en","d":1},
+{"t":"Toxic","a":"Britney Spears","k":["britney spears"],"y":2003,"l":"en","d":1},
+{"t":"Hey Ya!","a":"Outkast","k":["outkast"],"y":2003,"l":"en","d":1},
+{"t":"Mr. Brightside","a":"The Killers","k":["killers"],"y":2004,"l":"en","d":1},
+{"t":"Viva la Vida","a":"Coldplay","k":["coldplay"],"y":2008,"l":"en","d":1},
+{"t":"Yellow","a":"Coldplay","k":["coldplay"],"y":2000,"l":"en","d":1},
+{"t":"Poker Face","a":"Lady Gaga","k":["lady gaga"],"y":2008,"l":"en","d":1},
+{"t":"I Gotta Feeling","a":"Black Eyed Peas","k":["black eyed peas"],"y":2009,"l":"en","d":1},
+{"t":"In the End","a":"Linkin Park","k":["linkin park"],"y":2000,"l":"en","d":1},
+{"t":"Complicated","a":"Avril Lavigne","k":["avril lavigne"],"y":2002,"l":"en","d":1},
+{"t":"Hips Don't Lie","a":"Shakira","k":["shakira"],"y":2006,"l":"en","d":2},
+{"t":"Since U Been Gone","a":"Kelly Clarkson","k":["kelly clarkson"],"y":2004,"l":"en","d":2},
+{"t":"Irreplaceable","a":"Beyoncé","k":["beyoncé","beyonce"],"y":2006,"l":"en","d":2},
+{"t":"Hot n Cold","a":"Katy Perry","k":["katy perry"],"y":2008,"l":"en","d":2},
+{"t":"Apologize","a":"Timbaland ft. OneRepublic","k":["timbaland","onerepublic"],"y":2007,"l":"en","d":2},
+{"t":"Bleeding Love","a":"Leona Lewis","k":["leona lewis"],"y":2007,"l":"en","d":2},
+{"t":"You Belong With Me","a":"Taylor Swift","k":["taylor swift"],"y":2008,"l":"en","d":2},
+{"t":"Seven Nation Army","a":"The White Stripes","k":["white stripes"],"y":2003,"l":"en","d":2},
+{"t":"Clocks","a":"Coldplay","k":["coldplay"],"y":2002,"l":"en","d":2},
+{"t":"Boulevard of Broken Dreams","a":"Green Day","k":["green day"],"y":2004,"l":"en","d":2},
+{"t":"Chasing Cars","a":"Snow Patrol","k":["snow patrol"],"y":2006,"l":"en","d":2},
+{"t":"Take Me Out","a":"Franz Ferdinand","k":["franz ferdinand"],"y":2004,"l":"en","d":2},
+{"t":"Rehab","a":"Amy Winehouse","k":["amy winehouse"],"y":2006,"l":"en","d":2},
+{"t":"Hey There Delilah","a":"Plain White T's","k":["plain white"],"y":2006,"l":"en","d":3},
+{"t":"1901","a":"Phoenix","k":["phoenix"],"y":2009,"l":"en","d":3},
+{"t":"Time to Pretend","a":"MGMT","k":["mgmt"],"y":2007,"l":"en","d":3},
+{"t":"Young Folks","a":"Peter Bjorn and John","k":["peter bjorn"],"y":2006,"l":"en","d":3},
+{"t":"Float On","a":"Modest Mouse","k":["modest mouse"],"y":2004,"l":"en","d":3},
+{"t":"Banquet","a":"Bloc Party","k":["bloc party"],"y":2005,"l":"en","d":3},
+{"t":"Dog Days Are Over","a":"Florence + The Machine","k":["florence"],"y":2008,"l":"en","d":3},
+{"t":"Breakeven","a":"The Script","k":["script"],"y":2008,"l":"en","d":3},
+{"t":"Dance Monkey","a":"Tones and I","k":["tones and i"],"y":2019,"l":"en","d":1},
+{"t":"Old Town Road","a":"Lil Nas X","k":["lil nas x"],"y":2019,"l":"en","d":1},
+{"t":"Someone You Loved","a":"Lewis Capaldi","k":["lewis capaldi"],"y":2019,"l":"en","d":1},
+{"t":"Havana","a":"Camila Cabello","k":["camila cabello"],"y":2017,"l":"en","d":1},
+{"t":"Perfect","a":"Ed Sheeran","k":["ed sheeran"],"y":2017,"l":"en","d":1},
+{"t":"Love Yourself","a":"Justin Bieber","k":["justin bieber"],"y":2015,"l":"en","d":1},
+{"t":"Titanium","a":"David Guetta","k":["david guetta"],"y":2011,"l":"en","d":2},
+{"t":"Watermelon Sugar","a":"Harry Styles","k":["harry styles"],"y":2019,"l":"en","d":2},
+{"t":"Cruel Summer","a":"Taylor Swift","k":["taylor swift"],"y":2019,"l":"en","d":2},
+{"t":"Levitating","a":"Dua Lipa","k":["dua lipa"],"y":2020,"l":"en","d":1},
+{"t":"drivers license","a":"Olivia Rodrigo","k":["olivia rodrigo"],"y":2021,"l":"en","d":1},
+{"t":"STAY","a":"The Kid LAROI & Justin Bieber","k":["kid laroi","justin bieber"],"y":2021,"l":"en","d":1},
+{"t":"As It Was","a":"Harry Styles","k":["harry styles"],"y":2022,"l":"en","d":1},
+{"t":"Flowers","a":"Miley Cyrus","k":["miley cyrus"],"y":2023,"l":"en","d":1},
+{"t":"Anti-Hero","a":"Taylor Swift","k":["taylor swift"],"y":2022,"l":"en","d":1},
+{"t":"Save Your Tears","a":"The Weeknd","k":["the weeknd"],"y":2020,"l":"en","d":1},
+{"t":"good 4 u","a":"Olivia Rodrigo","k":["olivia rodrigo"],"y":2021,"l":"en","d":1},
+{"t":"Easy On Me","a":"Adele","k":["adele"],"y":2021,"l":"en","d":1},
+{"t":"Espresso","a":"Sabrina Carpenter","k":["sabrina carpenter"],"y":2024,"l":"en","d":1},
+{"t":"Die With A Smile","a":"Lady Gaga & Bruno Mars","k":["lady gaga","bruno mars"],"y":2024,"l":"en","d":1},
+{"t":"BIRDS OF A FEATHER","a":"Billie Eilish","k":["billie eilish"],"y":2024,"l":"en","d":1},
+{"t":"Peaches","a":"Justin Bieber","k":["justin bieber"],"y":2021,"l":"en","d":2},
+{"t":"Shivers","a":"Ed Sheeran","k":["ed sheeran"],"y":2021,"l":"en","d":2},
+{"t":"Heat Waves","a":"Glass Animals","k":["glass animals"],"y":2020,"l":"en","d":2},
+{"t":"Bad Habits","a":"Ed Sheeran","k":["ed sheeran"],"y":2021,"l":"en","d":2},
+{"t":"Unholy","a":"Sam Smith & Kim Petras","k":["sam smith"],"y":2022,"l":"en","d":2},
+{"t":"Kill Bill","a":"SZA","k":["sza"],"y":2022,"l":"en","d":2},
+{"t":"vampire","a":"Olivia Rodrigo","k":["olivia rodrigo"],"y":2023,"l":"en","d":2},
+{"t":"Calm Down","a":"Rema & Selena Gomez","k":["rema"],"y":2022,"l":"en","d":2},
+{"t":"Paint The Town Red","a":"Doja Cat","k":["doja cat"],"y":2023,"l":"en","d":2},
+{"t":"Kiss Me More","a":"Doja Cat","k":["doja cat"],"y":2021,"l":"en","d":2},
+{"t":"Good Luck, Babe!","a":"Chappell Roan","k":["chappell roan"],"y":2024,"l":"en","d":2},
+{"t":"Beautiful Things","a":"Benson Boone","k":["benson boone"],"y":2024,"l":"en","d":2},
+{"t":"golden hour","a":"JVKE","k":["jvke"],"y":2022,"l":"en","d":3},
+{"t":"Glimpse of Us","a":"Joji","k":["joji"],"y":2022,"l":"en","d":3},
+{"t":"Sunroof","a":"Nicky Youre & dazy","k":["nicky youre"],"y":2021,"l":"en","d":3},
+{"t":"Ghost","a":"Justin Bieber","k":["justin bieber"],"y":2021,"l":"en","d":3},
+{"t":"Snooze","a":"SZA","k":["sza"],"y":2022,"l":"en","d":3},
+{"t":"Lose Control","a":"Teddy Swims","k":["teddy swims"],"y":2023,"l":"en","d":3},
+{"t":"아침이슬","a":"양희은","k":["양희은"],"y":1971,"l":"ko","d":2},
+{"t":"미인","a":"신중현과 엽전들","k":["신중현"],"y":1974,"l":"ko","d":2},
+{"t":"그건 너","a":"이장희","k":["이장희"],"y":1973,"l":"ko","d":3},
+{"t":"나 어떡해","a":"샌드페블즈","k":["샌드페블즈"],"y":1977,"l":"ko","d":3},
+{"t":"붉은 노을","a":"이문세","k":["이문세"],"y":1988,"l":"ko","d":1},
+{"t":"사랑이 지나가면","a":"이문세","k":["이문세"],"y":1987,"l":"ko","d":2},
+{"t":"그대에게","a":"무한궤도","k":["무한궤도"],"y":1988,"l":"ko","d":2},
+{"t":"사랑하기 때문에","a":"유재하","k":["유재하"],"y":1987,"l":"ko","d":2},
+{"t":"비처럼 음악처럼","a":"김현식","k":["김현식"],"y":1986,"l":"ko","d":2},
+{"t":"담다디","a":"이상은","k":["이상은"],"y":1988,"l":"ko","d":3},
+{"t":"소녀","a":"이문세","k":["이문세"],"y":1985,"l":"ko","d":3},
+{"t":"가로수 그늘 아래 서면","a":"이문세","k":["이문세"],"y":1988,"l":"ko","d":3},
+{"t":"난 알아요","a":"서태지와 아이들","k":["서태지","seo taiji"],"y":1992,"l":"ko","d":1},
+{"t":"잘못된 만남","a":"김건모","k":["김건모"],"y":1995,"l":"ko","d":1},
+{"t":"Candy","a":"H.O.T.","k":["h.o.t","에이치오티"],"y":1996,"l":"ko","d":1},
+{"t":"하여가","a":"서태지와 아이들","k":["서태지","seo taiji"],"y":1993,"l":"ko","d":2},
+{"t":"핑계","a":"김건모","k":["김건모"],"y":1993,"l":"ko","d":2},
+{"t":"Couple","a":"젝스키스","k":["젝스키스","sechskies"],"y":1998,"l":"ko","d":2},
+{"t":"To Heaven","a":"조성모","k":["조성모"],"y":1998,"l":"ko","d":2},
+{"t":"바꿔","a":"이정현","k":["이정현"],"y":1999,"l":"ko","d":2},
+{"t":"DOC와 춤을","a":"DJ DOC","k":["dj doc","디제이 디오씨"],"y":1997,"l":"ko","d":2},
+{"t":"쿵따리 샤바라","a":"클론","k":["클론","clon"],"y":1996,"l":"ko","d":2},
+{"t":"기억의 습작","a":"전람회","k":["전람회","exhibition"],"y":1994,"l":"ko","d":3},
+{"t":"칵테일 사랑","a":"마로니에","k":["마로니에"],"y":1994,"l":"ko","d":3},
+{"t":"Genie","tt":"소원을 말해봐","a":"Girls' Generation","k":["girls generation","소녀시대"],"y":2009,"l":"ko","d":1},
+{"t":"Gee","a":"Girls' Generation","k":["girls generation","소녀시대"],"y":2009,"l":"ko","d":1},
+{"t":"Nobody","a":"Wonder Girls","k":["wonder girls","원더걸스"],"y":2008,"l":"ko","d":1},
+{"t":"Tell Me","a":"Wonder Girls","k":["wonder girls","원더걸스"],"y":2007,"l":"ko","d":1},
+{"t":"Lies","tt":"거짓말","a":"BIGBANG","k":["bigbang","빅뱅"],"y":2007,"l":"ko","d":1},
+{"t":"Haru Haru","tt":"하루하루","a":"BIGBANG","k":["bigbang","빅뱅"],"y":2008,"l":"ko","d":1},
+{"t":"Sorry, Sorry","a":"Super Junior","k":["super junior","슈퍼주니어"],"y":2009,"l":"ko","d":1},
+{"t":"Mirotic","tt":"주문","a":"TVXQ!","k":["tvxq","동방신기"],"y":2008,"l":"ko","d":2},
+{"t":"Abracadabra","a":"Brown Eyed Girls","k":["brown eyed girls","브라운아이드걸스"],"y":2009,"l":"ko","d":2},
+{"t":"I Don't Care","a":"2NE1","k":["2ne1"],"y":2009,"l":"ko","d":2},
+{"t":"Fire","a":"2NE1","k":["2ne1"],"y":2009,"l":"ko","d":2},
+{"t":"Ring Ding Dong","a":"SHINee","k":["shinee","샤이니"],"y":2009,"l":"ko","d":2},
+{"t":"Replay","tt":"누난 너무 예뻐","a":"SHINee","k":["shinee","샤이니"],"y":2008,"l":"ko","d":3},
+{"t":"너에게 난, 나에게 넌","a":"자전거 탄 풍경","k":["자전거 탄 풍경"],"y":2001,"l":"ko","d":3},
+{"t":"애인 있어요","a":"이은미","k":["이은미"],"y":2005,"l":"ko","d":3},
+{"t":"Fly","a":"Epik High","k":["epik high","에픽하이"],"y":2005,"l":"ko","d":3},
+{"t":"Dynamite","a":"BTS","k":["bts","방탄소년단"],"y":2020,"l":"ko","d":1},
+{"t":"Butter","a":"BTS","k":["bts","방탄소년단"],"y":2021,"l":"ko","d":1},
+{"t":"How You Like That","a":"BLACKPINK","k":["blackpink","블랙핑크"],"y":2020,"l":"ko","d":1},
+{"t":"Next Level","a":"aespa","k":["aespa","에스파"],"y":2021,"l":"ko","d":1},
+{"t":"Hype Boy","a":"NewJeans","k":["newjeans","뉴진스"],"y":2022,"l":"ko","d":1},
+{"t":"Ditto","a":"NewJeans","k":["newjeans","뉴진스"],"y":2022,"l":"ko","d":1},
+{"t":"LOVE DIVE","a":"IVE","k":["ive","아이브"],"y":2022,"l":"ko","d":1},
+{"t":"Seven","a":"Jung Kook","k":["jung kook","정국"],"y":2023,"l":"ko","d":1},
+{"t":"APT.","a":"ROSÉ & Bruno Mars","k":["rosé","rose","로제"],"y":2024,"l":"ko","d":1},
+{"t":"Pink Venom","a":"BLACKPINK","k":["blackpink","블랙핑크"],"y":2022,"l":"ko","d":2},
+{"t":"Super Shy","a":"NewJeans","k":["newjeans","뉴진스"],"y":2023,"l":"ko","d":2},
+{"t":"After LIKE","a":"IVE","k":["ive","아이브"],"y":2022,"l":"ko","d":2},
+{"t":"ANTIFRAGILE","a":"LE SSERAFIM","k":["le sserafim","르세라핌"],"y":2022,"l":"ko","d":2},
+{"t":"Queencard","tt":"퀸카","a":"(G)I-DLE","k":["idle","아이들"],"y":2023,"l":"ko","d":2},
+{"t":"Celebrity","a":"IU","k":["iu","아이유"],"y":2021,"l":"ko","d":2},
+{"t":"ELEVEN","a":"IVE","k":["ive","아이브"],"y":2021,"l":"ko","d":2},
+{"t":"Magnetic","a":"ILLIT","k":["illit","아일릿"],"y":2024,"l":"ko","d":2},
+{"t":"Supernova","a":"aespa","k":["aespa","에스파"],"y":2024,"l":"ko","d":2},
+{"t":"Cupid","a":"FIFTY FIFTY","k":["fifty fifty","피프티피프티"],"y":2023,"l":"ko","d":2},
+{"t":"Spicy","a":"aespa","k":["aespa","에스파"],"y":2023,"l":"ko","d":3},
+{"t":"Love wins all","a":"IU","k":["iu","아이유"],"y":2024,"l":"ko","d":3},
+{"t":"Event Horizon","tt":"사건의 지평선","a":"YOUNHA","k":["younha","윤하"],"y":2022,"l":"ko","d":3},
+{"t":"Love Lee","a":"AKMU","k":["akmu","악뮤"],"y":2023,"l":"ko","d":3},
+{"t":"Kitsch","a":"IVE","k":["ive","아이브"],"y":2023,"l":"ko","d":3},
+{"t":"ETA","a":"NewJeans","k":["newjeans","뉴진스"],"y":2023,"l":"ko","d":3},
+{"t":"Smart","a":"LE SSERAFIM","k":["le sserafim","르세라핌"],"y":2024,"l":"ko","d":3}
 ];
 
 const CLIP=10, $=id=>document.getElementById(id);
 const audio=new Audio(); audio.preload="auto";
-let mode="all", diff=1, count=10, queue=[], round=0, score=0, cur=null, nextP=null, answered=false, firstListenDone=false, stopTimer=0, rafId=0, history=[];
+let mode="all", dec=0, diff=1, count=10, queue=[], round=0, score=0, cur=null, nextP=null, answered=false, firstListenDone=false, stopTimer=0, rafId=0, history=[];
 const bad=new Set(), cache=new Map();
 
 const norm=s=>(s||"").toLowerCase().replace(/[\s'’"“”.,!?·・()（）\[\]\-–—&]/g,"");
@@ -363,10 +727,22 @@ async function prepare(){
 }
 
 const lab=s=>s.l==="ko"&&s.tt?`${s.t}（${s.tt}）`:s.t;
+const decOf=s=>Math.floor(s.y/10)*10;
+const fits=s=>(mode==="all"||s.l===mode)&&(!dec||decOf(s)===dec)&&(!diff||s.d===diff);
+const playable=s=>!preset||!Object.keys(preset).length||!!preset[s.t];
 function options(song){
-  let same=SONGS.filter(s=>s.l===song.l&&s.d===song.d&&s!==song);
-  if(same.length<3)same=SONGS.filter(s=>s.l===song.l&&s!==song);
-  return shuffle([song,...shuffle(same).slice(0,3)]);
+  const tiers=[s=>decOf(s)===decOf(song)&&s.d===song.d,s=>decOf(s)===decOf(song),s=>Math.abs(decOf(s)-decOf(song))<=10,()=>true];
+  for(const f of tiers){
+    const same=SONGS.filter(s=>s.l===song.l&&s!==song&&f(s));
+    if(same.length>=3)return shuffle([song,...shuffle(same).slice(0,3)]);
+  }
+  return shuffle([song,...SONGS.filter(s=>s!==song)].slice(0,4));
+}
+function updateAvail(){
+  const n=SONGS.filter(s=>fits(s)&&playable(s)).length;
+  $("go").disabled=n===0;
+  $("go").textContent=n?`开始游戏（${n} 首可猜）`:"这个组合还没有歌";
+  $("avail").textContent=n===0?"换个年代、语言或难度试试":n<count?`这个组合只有 ${n} 首，玩完就结束`:"";
 }
 
 function setRing(p){$("fg").style.strokeDashoffset=String(289*(1-Math.max(0,Math.min(1,p))))}
@@ -430,21 +806,21 @@ function finish(){
   $("list").innerHTML=history.map(()=>`<li><span></span><span></span></li>`).join("");
   [...$("list").children].forEach((li,i)=>{const h=history[i];li.children[0].textContent=`${h.t} · ${h.a}`;li.children[1].textContent=h.ok?"✓":"✗";li.children[1].className=h.ok?"y":"n"});
   $("hint").textContent="";
-  try{const k="guess-song-best-"+mode+"-"+diff+"-"+count,b=+localStorage.getItem(k)||0;if(score>b)localStorage.setItem(k,score)}catch(e){}
+  try{const k="guess-song-best-"+mode+"-"+dec+"-"+diff+"-"+count,b=+localStorage.getItem(k)||0;if(score>b)localStorage.setItem(k,score)}catch(e){}
   showBest();
 }
 
-function showBest(){try{const b=+localStorage.getItem("guess-song-best-"+mode+"-"+diff+"-"+count)||0;$("best").textContent=b?`这个模式的最高分：${b} 分`:""}catch(e){}}
+function showBest(){try{const b=+localStorage.getItem("guess-song-best-"+mode+"-"+dec+"-"+diff+"-"+count)||0;$("best").textContent=b?`这个模式的最高分：${b} 分`:""}catch(e){}}
 
 function start(){
   round=0;score=0;history=[];nextP=null;
-  queue=shuffle(SONGS.filter(s=>(mode==="all"||s.l===mode)&&s.d===diff));
+  queue=shuffle(SONGS.filter(fits));
   $("start").hidden=true;$("end").hidden=true;$("game").hidden=false;
   updateStats();nextRound();
 }
 
-function seg(id,set){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b));set(b.dataset.v);showBest();updateStats()})}
-seg("modeSeg",v=>mode=v);seg("diffSeg",v=>diff=+v);seg("countSeg",v=>count=+v);
+function seg(id,set){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b));set(b.dataset.v);showBest();updateStats();updateAvail()})}
+seg("modeSeg",v=>mode=v);seg("decSeg",v=>dec=+v);seg("diffSeg",v=>diff=+v);seg("countSeg",v=>count=+v);
 
 $("go").onclick=start;
 $("again").onclick=()=>{$("end").hidden=true;$("start").hidden=false;$("hint").textContent="选好模式，点“开始游戏”";round=0;score=0;updateStats();setRing(0)};
@@ -452,7 +828,7 @@ $("play").onclick=()=>{if(!cur)return;if(!audio.paused){stop();return}play(answe
 $("next").onclick=nextRound;
 $("full").onclick=()=>play(30);
 audio.addEventListener("error",()=>{if(cur&&!answered){$("hint").textContent="这首没加载出来，换一首";bad.add(cur.song.t);round--;nextRound()}});
-updateStats();showBest();
+updateStats();showBest();updateAvail();presetP.then(updateAvail);
 window.__game={SONGS,pick,state:()=>({round,score,count,mode,history,cur})};
 }
 </script>

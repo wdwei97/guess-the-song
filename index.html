@@ -219,7 +219,11 @@ function pick(song,results){
   return ok.find(r=>keys.some(k=>norm(r.artistName).includes(k)))||null;
 }
 
+let preset=null;
+const presetP=fetch("songs.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{preset=d}).catch(()=>{});
 async function resolve(song){
+  await presetP;
+  if(preset&&Object.keys(preset).length)return preset[song.t]||null;
   if(cache.has(song.t))return cache.get(song.t);
   const term=encodeURIComponent(song.a.replace(/ft\..*|、.*|&.*/,"").trim()+" "+song.t);
   const stores=song.l==="zh"?["tw","hk","cn","us"]:["us"];

@@ -1,0 +1,24 @@
+name: Update song previews
+on:
+  workflow_dispatch:
+  push:
+    paths: ["index.html", "scripts/build-songs.mjs", ".github/workflows/songs.yml"]
+  schedule:
+    - cron: "0 8 * * 1"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/build-songs.mjs
+      - name: Commit songs.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add songs.json
+          git diff --cached --quiet || (git commit -m "Update song previews" && git push)

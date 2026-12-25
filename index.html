@@ -192,14 +192,25 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
 
 function jsonp(url){
   return new Promise((res,rej)=>{
-    const cb="__cb"+Math.random().toString(36).slice(2), s=document.createElement("script");
+    const cb="cb"+Date.now()+String(Math.random()).slice(2,8), s=document.createElement("script");
     const done=()=>{clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()};
-    const t=setTimeout(()=>{done();rej(new Error("timeout"))},9000);
+    const t=setTimeout(()=>{done();rej(new Error("jsonp timeout"))},9000);
     window[cb]=d=>{done();res(d)};
-    s.onerror=()=>{done();rej(new Error("network"))};
+    s.onerror=()=>{done();rej(new Error("jsonp blocked"))};
     s.src=url+"&callback="+cb;
     document.head.appendChild(s);
   });
+}
+let lastErr="", netFails=0, okCount=0;
+async function search(url){
+  try{
+    const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),9000);
+    const r=await fetch(url,{signal:ctl.signal,mode:"cors"}); clearTimeout(t);
+    if(r.ok){const d=await r.json();okCount++;return d}
+    lastErr="fetch "+r.status;
+  }catch(e){lastErr="fetch "+(e.name||e.message)}
+  try{const d=await jsonp(url);okCount++;return d}
+  catch(e){lastErr+=" / "+e.message;netFails++;throw e}
 }
 
 function pick(song,results){
@@ -214,10 +225,10 @@ async function resolve(song){
   const stores=song.l==="zh"?["tw","hk","cn","us"]:["us"];
   for(const c of stores){
     try{
-      const d=await jsonp(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=15&country=${c}`);
+      const d=await search(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=15&country=${c}`);
       const r=pick(song,d.results||[]);
       if(r){cache.set(song.t,r.previewUrl);return r.previewUrl}
-    }catch(e){if(e.message==="network"&&c===stores[0]&&!cache.size)throw e}
+    }catch(e){if(!okCount&&netFails>=4)throw e}
   }
   return null;
 }
@@ -262,7 +273,7 @@ async function nextRound(){
   $("play").disabled=true;$("hint").textContent="正在准备下一首…";
   const got=await (nextP||prepare()); nextP=null;
   if(!got||got.error){
-    if(round===0||(got&&got.error)){$("hint").textContent=got&&got.error?"连不上 Apple 的试听服务，请确认联网后刷新页面":"可用的歌不够了，换个曲库试试";$("play").disabled=true;return}
+    if(round===0||(got&&got.error)){$("hint").textContent=got&&got.error?"连不上 Apple 的试听服务（"+lastErr+"）。如果开了广告拦截或 VPN，先关掉再刷新":"可用的歌不够了，换个曲库试试";$("play").disabled=true;return}
     return finish();
   }
   cur=got;round++;updateStats();

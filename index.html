@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>听前奏猜歌名</title>
-<meta name="claude:search" content="一个听歌猜歌名的小游戏，类似短视频平台上流行的猜歌挑战。每题播放约十秒的歌曲片段，玩家从四个歌名中选出正确的一个，最后看总分。曲库是 2010 到 2020 年的中文和英文流行歌，界面是一张转动的黑胶唱片。">
+<meta name="claude:search" content="一个听歌猜歌名的小游戏，类似短视频平台上流行的猜歌挑战。每题播放约十秒的歌曲片段，玩家从四个歌名中选出正确的一个，最后看总分。曲库是 2010 到 2020 年的中文、英文和韩语流行歌，分简单、中等、困难三档，界面是一张转动的黑胶唱片。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -74,12 +74,19 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <p class="hint" id="hint">选好模式，点“开始游戏”</p>
 
 <section class="start" id="start">
-  <h2>2010–2020 华语 + 欧美流行金曲</h2>
+  <h2>2010–2020 华语、欧美、韩语流行歌</h2>
   <div>曲库</div>
   <div class="seg" id="modeSeg">
     <button data-v="all" aria-pressed="true">中英混合</button>
     <button data-v="zh" aria-pressed="false">只要中文</button>
     <button data-v="en" aria-pressed="false">只要英文</button>
+    <button data-v="ko" aria-pressed="false">只要韩语</button>
+  </div>
+  <div>难度</div>
+  <div class="seg" id="diffSeg">
+    <button data-v="1" aria-pressed="true">简单</button>
+    <button data-v="2" aria-pressed="false">中等</button>
+    <button data-v="3" aria-pressed="false">困难</button>
   </div>
   <div>题数</div>
   <div class="seg" id="countSeg">
@@ -118,73 +125,181 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <script>
 {
 const SONGS=[
-// 中文
-{t:"告白气球",tt:"告白氣球",a:"周杰伦",k:["周杰伦","周杰倫","jay chou"],y:2016,l:"zh"},
-{t:"等你下课",tt:"等你下課",a:"周杰伦",k:["周杰伦","周杰倫","jay chou"],y:2018,l:"zh"},
-{t:"说好不哭",tt:"說好不哭",a:"周杰伦",k:["周杰伦","周杰倫","jay chou"],y:2019,l:"zh"},
-{t:"算什么男人",tt:"算什麼男人",a:"周杰伦",k:["周杰伦","周杰倫","jay chou"],y:2014,l:"zh"},
-{t:"可惜没如果",tt:"可惜沒如果",a:"林俊杰",k:["林俊杰","林俊傑","jj lin"],y:2014,l:"zh"},
-{t:"她说",tt:"她說",a:"林俊杰",k:["林俊杰","林俊傑","jj lin"],y:2010,l:"zh"},
-{t:"泡沫",a:"邓紫棋",k:["邓紫棋","鄧紫棋","g.e.m"],y:2012,l:"zh"},
-{t:"光年之外",a:"邓紫棋",k:["邓紫棋","鄧紫棋","g.e.m"],y:2016,l:"zh"},
-{t:"演员",tt:"演員",a:"薛之谦",k:["薛之谦","薛之謙","joker xue"],y:2015,l:"zh"},
-{t:"丑八怪",tt:"醜八怪",a:"薛之谦",k:["薛之谦","薛之謙","joker xue"],y:2013,l:"zh"},
-{t:"消愁",a:"毛不易",k:["毛不易","mao buyi"],y:2017,l:"zh"},
-{t:"成都",a:"赵雷",k:["赵雷","趙雷","zhao lei"],y:2016,l:"zh"},
-{t:"年少有为",tt:"年少有為",a:"李荣浩",k:["李荣浩","李榮浩","ronghao li"],y:2018,l:"zh"},
-{t:"李白",a:"李荣浩",k:["李荣浩","李榮浩","ronghao li"],y:2013,l:"zh"},
-{t:"小苹果",tt:"小蘋果",a:"筷子兄弟",k:["筷子兄弟","chopstick brothers"],y:2014,l:"zh"},
-{t:"老男孩",a:"筷子兄弟",k:["筷子兄弟","chopstick brothers"],y:2010,l:"zh"},
-{t:"凉凉",tt:"涼涼",a:"杨宗纬、张碧晨",k:["杨宗纬","楊宗緯","张碧晨","張碧晨"],y:2017,l:"zh"},
-{t:"小幸运",tt:"小幸運",a:"田馥甄",k:["田馥甄","hebe"],y:2015,l:"zh"},
-{t:"平凡之路",a:"朴树",k:["朴树","樸樹","pu shu"],y:2014,l:"zh"},
-{t:"大鱼",tt:"大魚",a:"周深",k:["周深","zhou shen"],y:2016,l:"zh"},
-{t:"后来的我们",tt:"後來的我們",a:"五月天",k:["五月天","mayday"],y:2016,l:"zh"},
-{t:"干杯",tt:"乾杯",a:"五月天",k:["五月天","mayday"],y:2012,l:"zh"},
-{t:"孤独患者",tt:"孤獨患者",a:"陈奕迅",k:["陈奕迅","陳奕迅","eason chan"],y:2011,l:"zh"},
-{t:"我们",tt:"我們",a:"陈奕迅",k:["陈奕迅","陳奕迅","eason chan"],y:2018,l:"zh"},
-{t:"大艺术家",tt:"大藝術家",a:"蔡依林",k:["蔡依林","jolin"],y:2012,l:"zh"},
-{t:"有点甜",tt:"有點甜",a:"汪苏泷、By2",k:["汪苏泷","汪蘇瀧","by2"],y:2012,l:"zh"},
-{t:"青春修炼手册",tt:"青春修煉手冊",a:"TFBOYS",k:["tfboys"],y:2014,l:"zh"},
-{t:"起风了",tt:"起風了",a:"买辣椒也用券",k:["买辣椒也用券","買辣椒也用券"],y:2018,l:"zh"},
-{t:"你不知道的事",a:"王力宏",k:["王力宏","leehom"],y:2010,l:"zh"},
-{t:"逆战",tt:"逆戰",a:"张杰",k:["张杰","張杰","jason zhang"],y:2012,l:"zh"},
-// English
-{t:"Rolling in the Deep",a:"Adele",k:["adele"],y:2010,l:"en"},
-{t:"Someone Like You",a:"Adele",k:["adele"],y:2011,l:"en"},
-{t:"Hello",a:"Adele",k:["adele"],y:2015,l:"en"},
-{t:"Just the Way You Are",a:"Bruno Mars",k:["bruno mars"],y:2010,l:"en"},
-{t:"Uptown Funk",a:"Mark Ronson ft. Bruno Mars",k:["mark ronson","bruno mars"],y:2014,l:"en"},
-{t:"Shape of You",a:"Ed Sheeran",k:["ed sheeran"],y:2017,l:"en"},
-{t:"Thinking Out Loud",a:"Ed Sheeran",k:["ed sheeran"],y:2014,l:"en"},
-{t:"Shake It Off",a:"Taylor Swift",k:["taylor swift"],y:2014,l:"en"},
-{t:"Blank Space",a:"Taylor Swift",k:["taylor swift"],y:2014,l:"en"},
-{t:"Baby",a:"Justin Bieber",k:["justin bieber"],y:2010,l:"en"},
-{t:"Sorry",a:"Justin Bieber",k:["justin bieber"],y:2015,l:"en"},
-{t:"Moves Like Jagger",a:"Maroon 5",k:["maroon 5"],y:2011,l:"en"},
-{t:"Sugar",a:"Maroon 5",k:["maroon 5"],y:2015,l:"en"},
-{t:"Firework",a:"Katy Perry",k:["katy perry"],y:2010,l:"en"},
-{t:"Roar",a:"Katy Perry",k:["katy perry"],y:2013,l:"en"},
-{t:"Counting Stars",a:"OneRepublic",k:["onerepublic"],y:2013,l:"en"},
-{t:"Radioactive",a:"Imagine Dragons",k:["imagine dragons"],y:2012,l:"en"},
-{t:"Believer",a:"Imagine Dragons",k:["imagine dragons"],y:2017,l:"en"},
-{t:"Happy",a:"Pharrell Williams",k:["pharrell"],y:2013,l:"en"},
-{t:"Wake Me Up",a:"Avicii",k:["avicii"],y:2013,l:"en"},
-{t:"Closer",a:"The Chainsmokers",k:["chainsmokers"],y:2016,l:"en"},
-{t:"Call Me Maybe",a:"Carly Rae Jepsen",k:["carly rae jepsen"],y:2011,l:"en"},
-{t:"Somebody That I Used to Know",a:"Gotye",k:["gotye"],y:2011,l:"en"},
-{t:"All of Me",a:"John Legend",k:["john legend"],y:2013,l:"en"},
-{t:"See You Again",a:"Wiz Khalifa ft. Charlie Puth",k:["wiz khalifa","charlie puth"],y:2015,l:"en"},
-{t:"Chandelier",a:"Sia",k:["sia"],y:2014,l:"en"},
-{t:"Faded",a:"Alan Walker",k:["alan walker"],y:2015,l:"en"},
-{t:"bad guy",a:"Billie Eilish",k:["billie eilish"],y:2019,l:"en"},
-{t:"Blinding Lights",a:"The Weeknd",k:["the weeknd"],y:2019,l:"en"},
-{t:"Shallow",a:"Lady Gaga & Bradley Cooper",k:["lady gaga"],y:2018,l:"en"}
+{"t":"告白气球","tt":"告白氣球","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2016,"l":"zh","d":1},
+{"t":"等你下课","tt":"等你下課","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2018,"l":"zh","d":1},
+{"t":"说好不哭","tt":"說好不哭","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2019,"l":"zh","d":1},
+{"t":"算什么男人","tt":"算什麼男人","a":"周杰伦","k":["周杰伦","周杰倫","jay chou"],"y":2014,"l":"zh","d":1},
+{"t":"可惜没如果","tt":"可惜沒如果","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2014,"l":"zh","d":1},
+{"t":"泡沫","a":"邓紫棋","k":["邓紫棋","鄧紫棋","g.e.m"],"y":2012,"l":"zh","d":1},
+{"t":"光年之外","a":"邓紫棋","k":["邓紫棋","鄧紫棋","g.e.m"],"y":2016,"l":"zh","d":1},
+{"t":"演员","tt":"演員","a":"薛之谦","k":["薛之谦","薛之謙","joker xue"],"y":2015,"l":"zh","d":1},
+{"t":"丑八怪","tt":"醜八怪","a":"薛之谦","k":["薛之谦","薛之謙","joker xue"],"y":2013,"l":"zh","d":1},
+{"t":"消愁","a":"毛不易","k":["毛不易","mao buyi"],"y":2017,"l":"zh","d":1},
+{"t":"成都","a":"赵雷","k":["赵雷","趙雷","zhao lei"],"y":2016,"l":"zh","d":1},
+{"t":"年少有为","tt":"年少有為","a":"李荣浩","k":["李荣浩","李榮浩","ronghao li"],"y":2018,"l":"zh","d":1},
+{"t":"小苹果","tt":"小蘋果","a":"筷子兄弟","k":["筷子兄弟","chopstick brothers"],"y":2014,"l":"zh","d":1},
+{"t":"老男孩","a":"筷子兄弟","k":["筷子兄弟","chopstick brothers"],"y":2010,"l":"zh","d":1},
+{"t":"凉凉","tt":"涼涼","a":"杨宗纬、张碧晨","k":["杨宗纬","楊宗緯","张碧晨","張碧晨"],"y":2017,"l":"zh","d":1},
+{"t":"小幸运","tt":"小幸運","a":"田馥甄","k":["田馥甄","hebe"],"y":2015,"l":"zh","d":1},
+{"t":"平凡之路","a":"朴树","k":["朴树","樸樹","pu shu"],"y":2014,"l":"zh","d":1},
+{"t":"大鱼","tt":"大魚","a":"周深","k":["周深","zhou shen"],"y":2016,"l":"zh","d":1},
+{"t":"后来的我们","tt":"後來的我們","a":"五月天","k":["五月天","mayday"],"y":2016,"l":"zh","d":1},
+{"t":"青春修炼手册","tt":"青春修煉手冊","a":"TFBOYS","k":["tfboys"],"y":2014,"l":"zh","d":1},
+{"t":"起风了","tt":"起風了","a":"买辣椒也用券","k":["买辣椒也用券","買辣椒也用券"],"y":2018,"l":"zh","d":1},
+{"t":"有点甜","tt":"有點甜","a":"汪苏泷、By2","k":["汪苏泷","汪蘇瀧","by2"],"y":2012,"l":"zh","d":1},
+{"t":"她说","tt":"她說","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2010,"l":"zh","d":2},
+{"t":"李白","a":"李荣浩","k":["李荣浩","李榮浩","ronghao li"],"y":2013,"l":"zh","d":2},
+{"t":"干杯","tt":"乾杯","a":"五月天","k":["五月天","mayday"],"y":2012,"l":"zh","d":2},
+{"t":"孤独患者","tt":"孤獨患者","a":"陈奕迅","k":["陈奕迅","陳奕迅","eason chan"],"y":2011,"l":"zh","d":2},
+{"t":"我们","tt":"我們","a":"陈奕迅","k":["陈奕迅","陳奕迅","eason chan"],"y":2018,"l":"zh","d":2},
+{"t":"大艺术家","tt":"大藝術家","a":"蔡依林","k":["蔡依林","jolin"],"y":2012,"l":"zh","d":2},
+{"t":"你不知道的事","a":"王力宏","k":["王力宏","leehom"],"y":2010,"l":"zh","d":2},
+{"t":"逆战","tt":"逆戰","a":"张杰","k":["张杰","張杰","jason zhang"],"y":2012,"l":"zh","d":2},
+{"t":"南山南","a":"马頔","k":["马頔","馬頔","ma di"],"y":2014,"l":"zh","d":2},
+{"t":"理想三旬","a":"陈鸿宇","k":["陈鸿宇","陳鴻宇"],"y":2015,"l":"zh","d":2},
+{"t":"董小姐","a":"宋冬野","k":["宋冬野"],"y":2012,"l":"zh","d":2},
+{"t":"斑马，斑马","tt":"斑馬，斑馬","a":"宋冬野","k":["宋冬野"],"y":2013,"l":"zh","d":2},
+{"t":"追光者","a":"岑宁儿","k":["岑宁儿","岑寧兒","yoyo sham"],"y":2017,"l":"zh","d":2},
+{"t":"体面","tt":"體面","a":"于文文","k":["于文文","kelly yu"],"y":2017,"l":"zh","d":2},
+{"t":"修炼爱情","tt":"修煉愛情","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2013,"l":"zh","d":2},
+{"t":"不为谁而作的歌","tt":"不為誰而作的歌","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2015,"l":"zh","d":2},
+{"t":"岁月神偷","tt":"歲月神偷","a":"金玟岐","k":["金玟岐"],"y":2014,"l":"zh","d":2},
+{"t":"夜空中最亮的星","a":"逃跑计划","k":["逃跑计划","逃跑計劃"],"y":2011,"l":"zh","d":2},
+{"t":"像我这样的人","tt":"像我這樣的人","a":"毛不易","k":["毛不易","mao buyi"],"y":2017,"l":"zh","d":2},
+{"t":"匆匆那年","a":"王菲","k":["王菲","faye wong"],"y":2014,"l":"zh","d":2},
+{"t":"绿色","tt":"綠色","a":"陈雪凝","k":["陈雪凝","陳雪凝"],"y":2019,"l":"zh","d":2},
+{"t":"你的答案","a":"阿冗","k":["阿冗"],"y":2019,"l":"zh","d":2},
+{"t":"野狼disco","a":"宝石Gem","k":["宝石gem","寶石gem","gem"],"y":2019,"l":"zh","d":2},
+{"t":"刚好遇见你","tt":"剛好遇見你","a":"李玉刚","k":["李玉刚","李玉剛"],"y":2016,"l":"zh","d":2},
+{"t":"安和桥","tt":"安和橋","a":"宋冬野","k":["宋冬野"],"y":2013,"l":"zh","d":3},
+{"t":"鼓楼","tt":"鼓樓","a":"赵雷","k":["赵雷","趙雷","zhao lei"],"y":2015,"l":"zh","d":3},
+{"t":"少年锦时","tt":"少年錦時","a":"赵雷","k":["赵雷","趙雷","zhao lei"],"y":2014,"l":"zh","d":3},
+{"t":"春风十里","tt":"春風十里","a":"鹿先森乐队","k":["鹿先森"],"y":2016,"l":"zh","d":3},
+{"t":"借我","a":"谢春花","k":["谢春花","謝春花"],"y":2016,"l":"zh","d":3},
+{"t":"小半","a":"陈粒","k":["陈粒","陳粒"],"y":2015,"l":"zh","d":3},
+{"t":"易燃易爆炸","a":"陈粒","k":["陈粒","陳粒"],"y":2015,"l":"zh","d":3},
+{"t":"奇妙能力歌","a":"陈粒","k":["陈粒","陳粒"],"y":2015,"l":"zh","d":3},
+{"t":"我想和你虚度时光","tt":"我想和你虛度時光","a":"程璧","k":["程璧"],"y":2015,"l":"zh","d":3},
+{"t":"日落大道","a":"梁博","k":["梁博"],"y":2017,"l":"zh","d":3},
+{"t":"平凡的一天","a":"毛不易","k":["毛不易","mao buyi"],"y":2018,"l":"zh","d":3},
+{"t":"一万次悲伤","tt":"一萬次悲傷","a":"逃跑计划","k":["逃跑计划","逃跑計劃"],"y":2011,"l":"zh","d":3},
+{"t":"浪费","tt":"浪費","a":"林宥嘉","k":["林宥嘉","yoga lin"],"y":2010,"l":"zh","d":3},
+{"t":"想自由","a":"林宥嘉","k":["林宥嘉","yoga lin"],"y":2011,"l":"zh","d":3},
+{"t":"盗将行","tt":"盜將行","a":"花粥、马雨阳","k":["花粥"],"y":2018,"l":"zh","d":3},
+{"t":"世间美好与你环环相扣","tt":"世間美好與你環環相扣","a":"柏松","k":["柏松"],"y":2019,"l":"zh","d":3},
+{"t":"那些你很冒险的梦","tt":"那些你很冒險的夢","a":"林俊杰","k":["林俊杰","林俊傑","jj lin"],"y":2011,"l":"zh","d":3},
+{"t":"Rolling in the Deep","a":"Adele","k":["adele"],"y":2010,"l":"en","d":1},
+{"t":"Someone Like You","a":"Adele","k":["adele"],"y":2011,"l":"en","d":1},
+{"t":"Hello","a":"Adele","k":["adele"],"y":2015,"l":"en","d":1},
+{"t":"Just the Way You Are","a":"Bruno Mars","k":["bruno mars"],"y":2010,"l":"en","d":1},
+{"t":"Uptown Funk","a":"Mark Ronson ft. Bruno Mars","k":["mark ronson","bruno mars"],"y":2014,"l":"en","d":1},
+{"t":"Shape of You","a":"Ed Sheeran","k":["ed sheeran"],"y":2017,"l":"en","d":1},
+{"t":"Thinking Out Loud","a":"Ed Sheeran","k":["ed sheeran"],"y":2014,"l":"en","d":1},
+{"t":"Shake It Off","a":"Taylor Swift","k":["taylor swift"],"y":2014,"l":"en","d":1},
+{"t":"Blank Space","a":"Taylor Swift","k":["taylor swift"],"y":2014,"l":"en","d":1},
+{"t":"Baby","a":"Justin Bieber","k":["justin bieber"],"y":2010,"l":"en","d":1},
+{"t":"Sorry","a":"Justin Bieber","k":["justin bieber"],"y":2015,"l":"en","d":1},
+{"t":"Moves Like Jagger","a":"Maroon 5","k":["maroon 5"],"y":2011,"l":"en","d":1},
+{"t":"Sugar","a":"Maroon 5","k":["maroon 5"],"y":2015,"l":"en","d":1},
+{"t":"Firework","a":"Katy Perry","k":["katy perry"],"y":2010,"l":"en","d":1},
+{"t":"Roar","a":"Katy Perry","k":["katy perry"],"y":2013,"l":"en","d":1},
+{"t":"Counting Stars","a":"OneRepublic","k":["onerepublic"],"y":2013,"l":"en","d":1},
+{"t":"Radioactive","a":"Imagine Dragons","k":["imagine dragons"],"y":2012,"l":"en","d":1},
+{"t":"Believer","a":"Imagine Dragons","k":["imagine dragons"],"y":2017,"l":"en","d":1},
+{"t":"Happy","a":"Pharrell Williams","k":["pharrell"],"y":2013,"l":"en","d":1},
+{"t":"Wake Me Up","a":"Avicii","k":["avicii"],"y":2013,"l":"en","d":1},
+{"t":"Closer","a":"The Chainsmokers","k":["chainsmokers"],"y":2016,"l":"en","d":1},
+{"t":"Call Me Maybe","a":"Carly Rae Jepsen","k":["carly rae jepsen"],"y":2011,"l":"en","d":1},
+{"t":"Somebody That I Used to Know","a":"Gotye","k":["gotye"],"y":2011,"l":"en","d":1},
+{"t":"All of Me","a":"John Legend","k":["john legend"],"y":2013,"l":"en","d":1},
+{"t":"See You Again","a":"Wiz Khalifa ft. Charlie Puth","k":["wiz khalifa","charlie puth"],"y":2015,"l":"en","d":1},
+{"t":"Chandelier","a":"Sia","k":["sia"],"y":2014,"l":"en","d":1},
+{"t":"Faded","a":"Alan Walker","k":["alan walker"],"y":2015,"l":"en","d":1},
+{"t":"bad guy","a":"Billie Eilish","k":["billie eilish"],"y":2019,"l":"en","d":1},
+{"t":"Blinding Lights","a":"The Weeknd","k":["the weeknd"],"y":2019,"l":"en","d":1},
+{"t":"Shallow","a":"Lady Gaga & Bradley Cooper","k":["lady gaga"],"y":2018,"l":"en","d":1},
+{"t":"Riptide","a":"Vance Joy","k":["vance joy"],"y":2013,"l":"en","d":2},
+{"t":"Ho Hey","a":"The Lumineers","k":["lumineers"],"y":2012,"l":"en","d":2},
+{"t":"Pompeii","a":"Bastille","k":["bastille"],"y":2013,"l":"en","d":2},
+{"t":"Royals","a":"Lorde","k":["lorde"],"y":2013,"l":"en","d":2},
+{"t":"Stay With Me","a":"Sam Smith","k":["sam smith"],"y":2014,"l":"en","d":2},
+{"t":"Take Me to Church","a":"Hozier","k":["hozier"],"y":2013,"l":"en","d":2},
+{"t":"Budapest","a":"George Ezra","k":["george ezra"],"y":2014,"l":"en","d":2},
+{"t":"Let Her Go","a":"Passenger","k":["passenger"],"y":2012,"l":"en","d":2},
+{"t":"Little Talks","a":"Of Monsters and Men","k":["of monsters and men"],"y":2011,"l":"en","d":2},
+{"t":"Safe and Sound","a":"Capital Cities","k":["capital cities"],"y":2011,"l":"en","d":2},
+{"t":"Sweater Weather","a":"The Neighbourhood","k":["neighbourhood"],"y":2012,"l":"en","d":2},
+{"t":"Lean On","a":"Major Lazer","k":["major lazer"],"y":2015,"l":"en","d":2},
+{"t":"Stressed Out","a":"twenty one pilots","k":["twenty one pilots"],"y":2015,"l":"en","d":2},
+{"t":"Shut Up and Dance","a":"WALK THE MOON","k":["walk the moon"],"y":2014,"l":"en","d":2},
+{"t":"Feel It Still","a":"Portugal. The Man","k":["portugal"],"y":2017,"l":"en","d":2},
+{"t":"Redbone","a":"Childish Gambino","k":["childish gambino"],"y":2016,"l":"en","d":2},
+{"t":"Location","a":"Khalid","k":["khalid"],"y":2016,"l":"en","d":2},
+{"t":"Cheap Thrills","a":"Sia","k":["sia"],"y":2016,"l":"en","d":2},
+{"t":"Midnight City","a":"M83","k":["m83"],"y":2011,"l":"en","d":3},
+{"t":"Tongue Tied","a":"Grouplove","k":["grouplove"],"y":2011,"l":"en","d":3},
+{"t":"Mountain Sound","a":"Of Monsters and Men","k":["of monsters and men"],"y":2011,"l":"en","d":3},
+{"t":"Do I Wanna Know?","a":"Arctic Monkeys","k":["arctic monkeys"],"y":2013,"l":"en","d":3},
+{"t":"Retrograde","a":"James Blake","k":["james blake"],"y":2013,"l":"en","d":3},
+{"t":"Holocene","a":"Bon Iver","k":["bon iver"],"y":2011,"l":"en","d":3},
+{"t":"Breezeblocks","a":"alt-J","k":["alt-j"],"y":2012,"l":"en","d":3},
+{"t":"The Less I Know the Better","a":"Tame Impala","k":["tame impala"],"y":2015,"l":"en","d":3},
+{"t":"Electric Love","a":"BØRNS","k":["børns","borns"],"y":2014,"l":"en","d":3},
+{"t":"Youth","a":"Daughter","k":["daughter"],"y":2013,"l":"en","d":3},
+{"t":"Cough Syrup","a":"Young the Giant","k":["young the giant"],"y":2010,"l":"en","d":3},
+{"t":"Ophelia","a":"The Lumineers","k":["lumineers"],"y":2016,"l":"en","d":3},
+{"t":"Cherry Wine","a":"Hozier","k":["hozier"],"y":2016,"l":"en","d":3},
+{"t":"Motion Sickness","a":"Phoebe Bridgers","k":["phoebe bridgers"],"y":2017,"l":"en","d":3},
+{"t":"Green Light","a":"Lorde","k":["lorde"],"y":2017,"l":"en","d":3},
+{"t":"Oblivion","a":"Grimes","k":["grimes"],"y":2012,"l":"en","d":3},
+{"t":"Space Song","a":"Beach House","k":["beach house"],"y":2015,"l":"en","d":3},
+{"t":"Gangnam Style","tt":"강남스타일","a":"PSY","k":["psy","싸이"],"y":2012,"l":"ko","d":1},
+{"t":"Fantastic Baby","a":"BIGBANG","k":["bigbang","빅뱅"],"y":2012,"l":"ko","d":1},
+{"t":"Bang Bang Bang","a":"BIGBANG","k":["bigbang","빅뱅"],"y":2015,"l":"ko","d":1},
+{"t":"The Boys","a":"Girls' Generation","k":["girls generation","소녀시대"],"y":2011,"l":"ko","d":1},
+{"t":"DNA","a":"BTS","k":["bts","방탄소년단"],"y":2017,"l":"ko","d":1},
+{"t":"Boy With Luv","tt":"작은 것들을 위한 시","a":"BTS","k":["bts","방탄소년단"],"y":2019,"l":"ko","d":1},
+{"t":"FAKE LOVE","a":"BTS","k":["bts","방탄소년단"],"y":2018,"l":"ko","d":1},
+{"t":"DDU-DU DDU-DU","tt":"뚜두뚜두","a":"BLACKPINK","k":["blackpink","블랙핑크"],"y":2018,"l":"ko","d":1},
+{"t":"Kill This Love","a":"BLACKPINK","k":["blackpink","블랙핑크"],"y":2019,"l":"ko","d":1},
+{"t":"TT","a":"TWICE","k":["twice","트와이스"],"y":2016,"l":"ko","d":1},
+{"t":"CHEER UP","a":"TWICE","k":["twice","트와이스"],"y":2016,"l":"ko","d":1},
+{"t":"Growl","tt":"으르렁","a":"EXO","k":["exo","엑소"],"y":2013,"l":"ko","d":1},
+{"t":"Red Flavor","tt":"빨간 맛","a":"Red Velvet","k":["red velvet","레드벨벳"],"y":2017,"l":"ko","d":2},
+{"t":"Bad Boy","a":"Red Velvet","k":["red velvet","레드벨벳"],"y":2018,"l":"ko","d":2},
+{"t":"Psycho","a":"Red Velvet","k":["red velvet","레드벨벳"],"y":2019,"l":"ko","d":2},
+{"t":"LOVE SCENARIO","tt":"사랑을 했다","a":"iKON","k":["ikon","아이콘"],"y":2018,"l":"ko","d":2},
+{"t":"Palette","a":"IU","k":["iu","아이유"],"y":2017,"l":"ko","d":2},
+{"t":"Through the Night","tt":"밤편지","a":"IU","k":["iu","아이유"],"y":2017,"l":"ko","d":2},
+{"t":"Good Day","tt":"좋은 날","a":"IU","k":["iu","아이유"],"y":2010,"l":"ko","d":2},
+{"t":"Blueming","tt":"블루밍","a":"IU","k":["iu","아이유"],"y":2019,"l":"ko","d":2},
+{"t":"Spring Day","tt":"봄날","a":"BTS","k":["bts","방탄소년단"],"y":2017,"l":"ko","d":2},
+{"t":"WHISTLE","tt":"휘파람","a":"BLACKPINK","k":["blackpink","블랙핑크"],"y":2016,"l":"ko","d":2},
+{"t":"Monster","a":"EXO","k":["exo","엑소"],"y":2016,"l":"ko","d":2},
+{"t":"Very Nice","tt":"아주 NICE","a":"SEVENTEEN","k":["seventeen","세븐틴"],"y":2016,"l":"ko","d":2},
+{"t":"DALLA DALLA","tt":"달라달라","a":"ITZY","k":["itzy","있지"],"y":2019,"l":"ko","d":2},
+{"t":"HIP","a":"MAMAMOO","k":["mamamoo","마마무"],"y":2019,"l":"ko","d":2},
+{"t":"LATATA","a":"(G)I-DLE","k":["gidle","아이들"],"y":2018,"l":"ko","d":2},
+{"t":"Love Poem","a":"IU","k":["iu","아이유"],"y":2019,"l":"ko","d":3},
+{"t":"instagram","a":"DEAN","k":["dean","딘"],"y":2017,"l":"ko","d":3},
+{"t":"D (Half Moon)","a":"DEAN","k":["dean","딘"],"y":2016,"l":"ko","d":3},
+{"t":"Eyes, Nose, Lips","tt":"눈, 코, 입","a":"TAEYANG","k":["taeyang","태양"],"y":2014,"l":"ko","d":3},
+{"t":"TOMBOY","a":"HYUKOH","k":["hyukoh","혁오"],"y":2017,"l":"ko","d":3},
+{"t":"Comes And Goes","tt":"와리가리","a":"HYUKOH","k":["hyukoh","혁오"],"y":2015,"l":"ko","d":3},
+{"t":"Cherry Blossom Ending","tt":"벚꽃 엔딩","a":"Busker Busker","k":["busker busker","버스커 버스커"],"y":2012,"l":"ko","d":3},
+{"t":"Some","tt":"썸","a":"SOYOU & JUNGGIGO","k":["soyou","소유"],"y":2014,"l":"ko","d":3},
+{"t":"Rain","a":"TAEYEON","k":["taeyeon","태연"],"y":2016,"l":"ko","d":3},
+{"t":"Fine","a":"TAEYEON","k":["taeyeon","태연"],"y":2017,"l":"ko","d":3},
+{"t":"11:11","a":"TAEYEON","k":["taeyeon","태연"],"y":2016,"l":"ko","d":3},
+{"t":"Way Back Home","a":"SHAUN","k":["shaun","숀"],"y":2018,"l":"ko","d":3},
+{"t":"Galaxy","tt":"우주를 줄게","a":"BOL4","k":["bol4","볼빨간사춘기"],"y":2016,"l":"ko","d":3},
+{"t":"Travel","tt":"여행","a":"BOL4","k":["bol4","볼빨간사춘기"],"y":2020,"l":"ko","d":3},
+{"t":"Love Me Right","a":"EXO","k":["exo","엑소"],"y":2015,"l":"ko","d":3}
 ];
 
 const CLIP=10, $=id=>document.getElementById(id);
 const audio=new Audio(); audio.preload="auto";
-let mode="all", count=10, queue=[], round=0, score=0, cur=null, nextP=null, answered=false, firstListenDone=false, stopTimer=0, rafId=0, history=[];
+let mode="all", diff=1, count=10, queue=[], round=0, score=0, cur=null, nextP=null, answered=false, firstListenDone=false, stopTimer=0, rafId=0, history=[];
 const bad=new Set(), cache=new Map();
 
 const norm=s=>(s||"").toLowerCase().replace(/[\s'’"“”.,!?·・()（）\[\]\-–—&]/g,"");
@@ -226,7 +341,7 @@ async function resolve(song){
   if(preset&&Object.keys(preset).length)return preset[song.t]||null;
   if(cache.has(song.t))return cache.get(song.t);
   const term=encodeURIComponent(song.a.replace(/ft\..*|、.*|&.*/,"").trim()+" "+song.t);
-  const stores=song.l==="zh"?["tw","hk","cn","us"]:["us"];
+  const stores=song.l==="zh"?["tw","hk","cn","us"]:song.l==="ko"?["kr","us"]:["us"];
   for(const c of stores){
     try{
       const d=await search(`https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=15&country=${c}`);
@@ -247,8 +362,10 @@ async function prepare(){
   return null;
 }
 
+const lab=s=>s.l==="ko"&&s.tt?`${s.t}（${s.tt}）`:s.t;
 function options(song){
-  const same=SONGS.filter(s=>s.l===song.l&&s.t!==song.t);
+  let same=SONGS.filter(s=>s.l===song.l&&s.d===song.d&&s!==song);
+  if(same.length<3)same=SONGS.filter(s=>s.l===song.l&&s!==song);
   return shuffle([song,...shuffle(same).slice(0,3)]);
 }
 
@@ -284,21 +401,22 @@ async function nextRound(){
   audio.src=cur.url;audio.load();
   const opts=options(cur.song);
   $("opts").innerHTML=opts.map((s,i)=>`<button class="opt" data-i="${i}"></button>`).join("");
-  [...$("opts").children].forEach((b,i)=>{b.textContent=opts[i].t;b.onclick=()=>answer(b,opts[i])});
+  [...$("opts").children].forEach((b,i)=>{b.textContent=lab(opts[i]);b.onclick=()=>answer(b,opts[i])});
+  cur.opts=opts;
   $("play").disabled=false;$("hint").textContent="点唱片听 10 秒片段";
   nextP=round<count?prepare():null;
 }
 
 function answer(btn,song){
   if(answered)return;answered=true;
-  const right=song.t===cur.song.t, early=!firstListenDone;
+  const right=song===cur.song, early=!firstListenDone;
   stop();
-  [...$("opts").children].forEach(b=>{b.disabled=true;if(b.textContent===cur.song.t)b.classList.add("ok")});
+  [...$("opts").children].forEach(b=>{b.disabled=true;if(cur.opts[+b.dataset.i]===cur.song)b.classList.add("ok")});
   if(!right)btn.classList.add("bad");
   const pts=right?10+(early?5:0):0; score+=pts; updateStats();
-  history.push({t:cur.song.t,a:cur.song.a,ok:right});
+  history.push({t:lab(cur.song),a:cur.song.a,ok:right});
   $("verdict").textContent=right?(early?"答对了！抢答加 5 分":"答对了！"):"可惜，正确答案是：";
-  $("ansT").textContent=cur.song.t;$("ansA").textContent=`${cur.song.a} · ${cur.song.y}`;
+  $("ansT").textContent=lab(cur.song);$("ansA").textContent=`${cur.song.a} · ${cur.song.y}`;
   $("next").textContent=round>=count?"看结果":"下一题";
   $("reveal").classList.add("show");$("hint").textContent="";
   $("next").focus();
@@ -312,21 +430,21 @@ function finish(){
   $("list").innerHTML=history.map(()=>`<li><span></span><span></span></li>`).join("");
   [...$("list").children].forEach((li,i)=>{const h=history[i];li.children[0].textContent=`${h.t} · ${h.a}`;li.children[1].textContent=h.ok?"✓":"✗";li.children[1].className=h.ok?"y":"n"});
   $("hint").textContent="";
-  try{const k="guess-song-best-"+mode+"-"+count,b=+localStorage.getItem(k)||0;if(score>b)localStorage.setItem(k,score)}catch(e){}
+  try{const k="guess-song-best-"+mode+"-"+diff+"-"+count,b=+localStorage.getItem(k)||0;if(score>b)localStorage.setItem(k,score)}catch(e){}
   showBest();
 }
 
-function showBest(){try{const b=+localStorage.getItem("guess-song-best-"+mode+"-"+count)||0;$("best").textContent=b?`这个模式的最高分：${b} 分`:""}catch(e){}}
+function showBest(){try{const b=+localStorage.getItem("guess-song-best-"+mode+"-"+diff+"-"+count)||0;$("best").textContent=b?`这个模式的最高分：${b} 分`:""}catch(e){}}
 
 function start(){
   round=0;score=0;history=[];nextP=null;
-  queue=shuffle(SONGS.filter(s=>mode==="all"||s.l===mode));
+  queue=shuffle(SONGS.filter(s=>(mode==="all"||s.l===mode)&&s.d===diff));
   $("start").hidden=true;$("end").hidden=true;$("game").hidden=false;
   updateStats();nextRound();
 }
 
 function seg(id,set){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b));set(b.dataset.v);showBest();updateStats()})}
-seg("modeSeg",v=>mode=v);seg("countSeg",v=>count=+v);
+seg("modeSeg",v=>mode=v);seg("diffSeg",v=>diff=+v);seg("countSeg",v=>count=+v);
 
 $("go").onclick=start;
 $("again").onclick=()=>{$("end").hidden=true;$("start").hidden=false;$("hint").textContent="选好模式，点“开始游戏”";round=0;score=0;updateStats();setRing(0)};
